@@ -14,6 +14,15 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/wrapper-validation@v4
+      - run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          beforeSettings { s ->
+              def m = 'https://maven-central.storage-download.googleapis.com/maven2/'
+              s.pluginManagement.repositories.maven { url = m }
+              s.dependencyResolutionManagement.repositories.maven { url = m }
+          }
+          EOF
       - run: bash ./gradlew assembleLiteRelease
       - run: |
           keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname CN=me
