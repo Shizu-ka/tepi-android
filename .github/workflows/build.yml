@@ -1,0 +1,25 @@
+name: build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 603a6d3d65694de4238a43743121488cdbf2c178
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/wrapper-validation@v4
+      - run: ./gradlew assembleLiteRelease
+      - run: |
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname CN=me
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner sign --ks k.jks --ks-pass pass:android --out tepi.apk app/build/outputs/apk/lite/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tepi
+          path: tepi.apk
